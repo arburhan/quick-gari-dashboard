@@ -15,7 +15,9 @@ export interface DriverPayout {
   dropStop?: string;
   fare?: number;
   totalFare?: number;
+  totalPrice?: number;
   serviceCharge?: number;
+  paymentMethod?: "bkash" | "cash";
   driverPayoutCompleted: boolean;
   driver?: {
     _id: string;
@@ -42,6 +44,12 @@ export interface DriverPayout {
   };
   shareVehicle?: {
     _id: string;
+    carOwner?: {
+      _id: string;
+      name: string;
+      phoneNumber: string;
+      avatar?: string;
+    };
     vehicle: {
       carName: string;
       driverName: string;
@@ -106,6 +114,21 @@ export interface CompletedDriverPayoutsResponse {
   };
 }
 
+// 165.00000000000003 -> 165
+export const roundTk = (n: number) => Math.round(n * 100) / 100;
+
+export interface DueChargeDriver {
+  driver: {
+    _id: string;
+    name: string;
+    phoneNumber: string;
+    avatar?: string;
+  };
+  total: number;
+  trips: number;
+  isPending: boolean; // Driver pay koreche, admin approval baki
+}
+
 // ─── Hooks ────────────────────────────────────────────────────────
 
 export function useGetPendingDriverPayouts(
@@ -168,5 +191,40 @@ export function useGetCompletedDriverPayouts(
       return response.data;
     },
     staleTime: 1000 * 60 * 5, // history বেশিক্ষণ cache রাখা যায়, 5 min
+  });
+}
+
+// Cash receive koreche kintu admin ke service charge dey ni
+export function useGetDueChargeDrivers() {
+  return useQuery({
+    queryKey: ["driver-due-charge"],
+    queryFn: async () => {
+      const response = await api.get<{ data: DueChargeDriver[] }>(
+        "/api/v1/driver-payout/due-charge",
+      );
+      return response.data.data;
+    },
+    staleTime: 1000 * 60,
+  });
+}
+
+// driverId dile ekjon, na dile shob due driver ke notification
+export function useNotifyDueChargeDrivers() {
+  return useMutation({
+    mutationFn: async (driverId?: string) => {
+      const url = driverId
+        ? `/api/v1/driver-payout/due-charge/${driverId}/notify`
+        : "/api/v1/driver-payout/due-charge/notify";
+      const response = await api.post(url);
+      return response.data;
+    },
+    onSuccess: (res) => {
+      toast.success(res?.message ?? "Notification sent");
+    },
+    onError: (err: { response?: { data?: { message?: string } } }) => {
+      toast.error(
+        err?.response?.data?.message ?? "Failed to send notification",
+      );
+    },
   });
 }

@@ -10,6 +10,7 @@ import DriverPayoutHistoryDetail from "@/pages/DriverPayoutHistoryDetail";
 import DriverPayouts from "@/pages/DriverPayouts";
 import Login from "@/pages/Login";
 import Notifications from "@/pages/Notifications";
+import OtpPending from "@/pages/OtpPending";
 import PaymentDetail from "@/pages/PaymentDetail";
 import PaymentRequests from "@/pages/PaymentRequests";
 import Rides from "@/pages/Rides";
@@ -90,6 +91,10 @@ const router = createBrowserRouter([
       {
         path: "/driver-payout-history/:id",
         element: <DriverPayoutHistoryDetail />,
+      },
+      {
+        path: "/otp-pending",
+        element: <OtpPending />,
       },
     ],
   },

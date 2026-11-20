@@ -13,7 +13,9 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  ShieldAlert,
   Users,
+  X,
 } from "lucide-react";
 import NavItem from "./NavItem";
 
@@ -56,14 +58,30 @@ const mainMenu: MenuItem[] = [
     path: "/driver-payout-history",
     badge: null,
   },
+  // OTP verify na kora trip: notification / block
+  {
+    name: "OTP Pending",
+    icon: ShieldAlert,
+    path: "/otp-pending",
+    badge: null,
+  },
 ];
 
 interface SidebarProps {
   collapsed: boolean;
   setCollapsed: (val: boolean) => void;
+  mobileOpen: boolean;
+  setMobileOpen: (val: boolean) => void;
 }
 
-export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
+export default function Sidebar({
+  collapsed: desktopCollapsed,
+  setCollapsed,
+  mobileOpen,
+  setMobileOpen,
+}: SidebarProps) {
+  // Mobile drawer e shob somoy full width
+  const collapsed = desktopCollapsed && !mobileOpen;
   const { user, logout } = useAuth();
   const { unreadCount } = useNotifications();
 
@@ -82,6 +100,8 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
       <aside
         className={cn(
           "flex flex-col h-screen bg-gray-950 text-gray-100 transition-all duration-300 ease-in-out shrink-0",
+          "fixed inset-y-0 left-0 z-50 md:static md:translate-x-0",
+          mobileOpen ? "translate-x-0" : "-translate-x-full",
           collapsed ? "w-[68px]" : "w-64",
         )}
       >
@@ -106,14 +126,26 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
             variant="ghost"
             size="icon"
             onClick={() => setCollapsed(!collapsed)}
-            className="text-gray-400 hover:text-white hover:bg-gray-800 h-8 w-8 shrink-0"
+            className="hidden md:inline-flex text-gray-400 hover:text-white hover:bg-gray-800 h-8 w-8 shrink-0"
           >
             {collapsed ? <ChevronRight size={16} /> : <Menu size={16} />}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setMobileOpen(false)}
+            className="md:hidden text-gray-400 hover:text-white hover:bg-gray-800 h-8 w-8 shrink-0"
+          >
+            <X size={16} />
           </Button>
         </div>
 
         {/* Navigation */}
         <nav
+          onClick={(e) => {
+            // Mobile e link e click korle drawer bondho
+            if ((e.target as HTMLElement).closest("a")) setMobileOpen(false);
+          }}
           className={cn(
             "flex-1 overflow-y-auto py-4 space-y-0.5",
             collapsed ? "px-0" : "px-2",

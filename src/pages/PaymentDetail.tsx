@@ -18,6 +18,10 @@ const paymentForLabels: Record<string, { label: string; className: string }> = {
     label: "Share Vehicle",
     className: "bg-amber-100 text-amber-800",
   },
+  SERVICE_CHARGE: {
+    label: "Driver Due Charge",
+    className: "bg-rose-100 text-rose-800",
+  },
 };
 
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -79,7 +83,7 @@ export default function PaymentDetail() {
   // ── Loading ──────────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-6 p-8">
+      <div className="flex flex-col gap-6 p-4 md:p-8">
         <div className="flex items-center gap-4">
           <Button
             variant="ghost"
@@ -91,7 +95,7 @@ export default function PaymentDetail() {
           </Button>
           <Skeleton className="h-8 w-48" />
         </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-8 space-y-6">
+        <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-8 space-y-6">
           {[...Array(6)].map((_, i) => (
             <div key={i}>
               <Skeleton className="h-4 w-24 mb-2" />
@@ -106,7 +110,7 @@ export default function PaymentDetail() {
   // ── Not found ────────────────────────────────────────────────────
   if (!payment) {
     return (
-      <div className="flex flex-col gap-6 p-8">
+      <div className="flex flex-col gap-6 p-4 md:p-8">
         <Button
           variant="ghost"
           size="icon"
@@ -115,7 +119,7 @@ export default function PaymentDetail() {
         >
           <ArrowLeft size={20} />
         </Button>
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-8 text-center">
           <p className="text-gray-500">Payment not found</p>
         </div>
       </div>
@@ -135,9 +139,9 @@ export default function PaymentDetail() {
   const share = payment.shareVehicleBookingId as Record<string, unknown> | null;
 
   return (
-    <div className="flex flex-col gap-6 p-8">
+    <div className="flex flex-col gap-6 p-4 md:p-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4">
           <Button
             variant="ghost"
@@ -147,7 +151,7 @@ export default function PaymentDetail() {
           >
             <ArrowLeft size={20} />
           </Button>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+          <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-gray-900">
             Payment Details
           </h1>
         </div>
@@ -188,9 +192,9 @@ export default function PaymentDetail() {
         )}
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-8 space-y-8">
+      <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-8 space-y-8">
         {/* ── Status ────────────────────────────────────────────── */}
-        <div className="border-b pb-4 flex items-center justify-between">
+        <div className="border-b pb-4 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-lg font-semibold text-gray-900">
             Payment Status
           </h3>
@@ -217,7 +221,7 @@ export default function PaymentDetail() {
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
             User Information
           </h3>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <InfoRow label="Name" value={payment.userId?.name ?? "—"} />
             <InfoRow label="Phone" value={payment.userId?.phoneNumber ?? "—"} />
           </div>
@@ -228,7 +232,7 @@ export default function PaymentDetail() {
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
             Payment Information
           </h3>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <InfoRow
               label="Transaction ID"
               value={
@@ -271,7 +275,7 @@ export default function PaymentDetail() {
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               Ride Booking Detail
             </h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <InfoRow
                 label="From"
                 value={(ride.startLocation as string) ?? "—"}
@@ -311,7 +315,7 @@ export default function PaymentDetail() {
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               Return Booking Detail
             </h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <InfoRow
                 label="From"
                 value={(ret.startLocation as string) ?? "—"}
@@ -347,7 +351,7 @@ export default function PaymentDetail() {
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               Share Vehicle Booking Detail
             </h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {(() => {
                 const passenger = share.passenger as
                   | Record<string, unknown>
@@ -417,7 +421,7 @@ export default function PaymentDetail() {
 
         {/* ── Timestamps ────────────────────────────────────────── */}
         <div className="border-t pt-4">
-          <div className="grid grid-cols-2 gap-4 text-xs text-gray-500">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-gray-500">
             <div>
               <p className="font-semibold">Created</p>
               <p>

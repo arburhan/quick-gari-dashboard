@@ -31,6 +31,10 @@ const paymentForLabels: Record<string, { label: string; className: string }> = {
     label: "Share Vehicle",
     className: "bg-amber-100 text-amber-800",
   },
+  SERVICE_CHARGE: {
+    label: "Driver Due Charge",
+    className: "bg-rose-100 text-rose-800",
+  },
 };
 
 export default function PaymentTable({

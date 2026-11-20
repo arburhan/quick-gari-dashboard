@@ -13,7 +13,7 @@ export default function CarDetail() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-6 p-8">
+      <div className="flex flex-col gap-6 p-4 md:p-8">
         <div className="flex items-center gap-4">
           <Button
             variant="ghost"
@@ -26,7 +26,7 @@ export default function CarDetail() {
           <Skeleton className="h-8 w-48" />
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-8">
+        <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-8">
           <div className="space-y-6">
             {[...Array(8)].map((_, i) => (
               <div key={i}>
@@ -42,7 +42,7 @@ export default function CarDetail() {
 
   if (!carData) {
     return (
-      <div className="flex flex-col gap-6 p-8">
+      <div className="flex flex-col gap-6 p-4 md:p-8">
         <Button
           variant="ghost"
           size="icon"
@@ -51,7 +51,7 @@ export default function CarDetail() {
         >
           <ArrowLeft size={20} />
         </Button>
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-8 text-center">
           <p className="text-gray-500">Car not found</p>
         </div>
       </div>
@@ -59,7 +59,7 @@ export default function CarDetail() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-8">
+    <div className="flex flex-col gap-6 p-4 md:p-8">
       <div className="flex items-center gap-4">
         <Button
           variant="ghost"
@@ -69,12 +69,12 @@ export default function CarDetail() {
         >
           <ArrowLeft size={20} />
         </Button>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+        <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-gray-900">
           Car Details
         </h1>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-8">
+      <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-8">
         <div className="space-y-6">
           {/* Status Section */}
           <div className="border-b pb-4">
@@ -99,7 +99,7 @@ export default function CarDetail() {
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               Owner Information
             </h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
                   Name
@@ -124,7 +124,7 @@ export default function CarDetail() {
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               Car Information
             </h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
                   Car Name
@@ -221,7 +221,7 @@ export default function CarDetail() {
                 <img
                   src={carData.vehicleRegistration.taxTokenPhoto}
                   alt="Tax Token"
-                  className="max-w-xs h-auto rounded border border-gray-200"
+                  className="max-w-full sm:max-w-xs h-auto rounded border border-gray-200"
                 />
               </div>
               <div>
@@ -231,7 +231,7 @@ export default function CarDetail() {
                 <img
                   src={carData.vehicleRegistration.registrationCardPhoto}
                   alt="Registration Card"
-                  className="max-w-xs h-auto rounded border border-gray-200"
+                  className="max-w-full sm:max-w-xs h-auto rounded border border-gray-200"
                 />
               </div>
             </div>
@@ -245,7 +245,7 @@ export default function CarDetail() {
             <img
               src={carData.drivingLicensePhoto}
               alt="Driving License"
-              className="max-w-xs h-auto rounded border border-gray-200"
+              className="max-w-full sm:max-w-xs h-auto rounded border border-gray-200"
             />
           </div>
 
@@ -255,7 +255,7 @@ export default function CarDetail() {
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
                 Car Images
               </h3>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {carData.features.images.map((image, index) => (
                   <img
                     key={index}
@@ -270,7 +270,7 @@ export default function CarDetail() {
 
           {/* Timestamps */}
           <div className="border-t pt-4">
-            <div className="grid grid-cols-2 gap-4 text-xs text-gray-500">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-gray-500">
               <div>
                 <p className="font-semibold">Created</p>
                 <p>

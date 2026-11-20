@@ -1,5 +1,6 @@
 // pages/DriverPayoutHistoryDetail.tsx
 import {
+  roundTk,
   useGetCompletedDriverPayouts,
   type DriverPayout,
 } from "@/hooks/driver-payout/useDriverPayouts";
@@ -11,6 +12,8 @@ interface RidePayoutItem extends DriverPayout {
   status?: string;
   payment?: string;
   rideOtpVerified?: boolean;
+  returnOtpVerified?: boolean;
+  bookingOtpVerified?: boolean;
 }
 
 interface CarFeatures {
@@ -249,7 +252,9 @@ export default function DriverPayoutHistoryDetail() {
       ? { from: item.startLocation, to: item.endLocation }
       : { from: item.pickupStop ?? "—", to: item.dropStop ?? "—" };
 
-  const getFare = (item: RidePayoutItem) => item.fare ?? item.totalFare ?? 0;
+  // Share vehicle e passenger totalPrice (fare + charge) dey
+  const getFare = (item: RidePayoutItem) =>
+    roundTk(item.fare ?? item.totalPrice ?? item.totalFare ?? 0);
   const getPassengerOrUser = (item: RidePayoutItem) =>
     item.user ?? item.passenger ?? null;
 
@@ -289,14 +294,20 @@ export default function DriverPayoutHistoryDetail() {
   const passengerOrUser = getPassengerOrUser(item);
   const fare = getFare(item);
   const serviceCharge = item.serviceCharge ?? 0;
-  const driverReceives = fare - serviceCharge;
+  const driverReceives = roundTk(fare - serviceCharge);
   const location = getLocation(item);
+  // Share vehicle booking e driver = shareVehicle.carOwner
+  const driver = item.driver ?? item.shareVehicle?.carOwner;
+  // Cash: driver admin ke charge dise. Online: admin driver ke payout dise
+  const isCash = item.paymentMethod === "cash";
+  const otpVerified =
+    item.rideOtpVerified ?? item.returnOtpVerified ?? item.bookingOtpVerified;
 
   return (
-    <div className="min-h-screen bg-gray-50/60 p-6 lg:p-10">
+    <div className="min-h-screen bg-gray-50/60 p-4 md:p-6 lg:p-10">
       <div className="max-w-3xl mx-auto flex flex-col gap-6">
         {/* ── Back + Title ── */}
-        <div className="flex items-start justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <button
               onClick={() => navigate(-1)}
@@ -305,24 +316,26 @@ export default function DriverPayoutHistoryDetail() {
               <ArrowLeftIcon />
               Back to History
             </button>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+            <h1 className="text-xl md:text-2xl font-bold text-gray-900 tracking-tight">
               Payout Detail
             </h1>
-            <p className="text-xs text-gray-400 mt-1 font-mono">{item._id}</p>
+            <p className="text-xs text-gray-400 mt-1 font-mono break-all">
+              {item._id}
+            </p>
           </div>
           <div className="flex items-center gap-2 bg-green-50 border border-green-100 rounded-full px-3 py-1.5">
             <span className="text-green-500">
               <CheckCircleIcon />
             </span>
             <span className="text-xs font-semibold text-green-700 uppercase tracking-wide">
-              Paid Out
+              {isCash ? "Charge Received" : "Paid Out"}
             </span>
           </div>
         </div>
 
         {/* ── Route banner ── */}
         <div className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="text-gray-400">
               <MapPinIcon />
             </span>
@@ -350,9 +363,9 @@ export default function DriverPayoutHistoryDetail() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <PersonCard
             role="Driver"
-            name={item.driver?.name}
-            phone={item.driver?.phoneNumber}
-            avatar={item.driver?.avatar}
+            name={driver?.name}
+            phone={driver?.phoneNumber}
+            avatar={driver?.avatar}
           />
           <PersonCard
             role="Passenger"
@@ -363,7 +376,7 @@ export default function DriverPayoutHistoryDetail() {
         </div>
 
         {/* ── Financial summary ── */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <StatCard label="Total Fare" value={`৳${fare}`} />
           <StatCard
             label="Service Charge"
@@ -398,9 +411,13 @@ export default function DriverPayoutHistoryDetail() {
             }
           />
           <DetailRow
+            label="Payment Method"
+            value={isCash ? "Cash" : "Online (bKash)"}
+          />
+          <DetailRow
             label="OTP Verified"
             value={
-              item.rideOtpVerified ? (
+              otpVerified ? (
                 <span className="text-green-600 font-semibold flex items-center gap-1 justify-end">
                   <CheckCircleIcon /> Verified
                 </span>
@@ -461,7 +478,9 @@ export default function DriverPayoutHistoryDetail() {
               <CheckCircleIcon />
             </span>
             <span className="text-sm font-medium text-green-700">
-              Payout completed successfully
+              {isCash
+                ? "Service charge received from driver"
+                : "Payout completed successfully"}
             </span>
             <span className="ml-auto text-xs text-green-500">
               {formatDate(item.updatedAt)}

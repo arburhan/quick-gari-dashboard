@@ -1,6 +1,7 @@
 // pages/DriverPayoutHistory.tsx
 import PaginationComponent from "@/components/common/Pagination";
 import {
+  roundTk,
   useGetCompletedDriverPayouts,
   type DriverPayout,
   type GetDriverPayoutsParams,
@@ -44,7 +45,15 @@ export default function DriverPayoutHistory() {
       ? `${item.startLocation} → ${item.endLocation}`
       : `${item.pickupStop} → ${item.dropStop}`;
 
-  const getFare = (item: DriverPayout) => item.fare ?? item.totalFare ?? 0;
+  // Share vehicle booking e driver = shareVehicle.carOwner
+  const getDriver = (item: DriverPayout) =>
+    item.driver ?? item.shareVehicle?.carOwner ?? null;
+
+  // Share vehicle e passenger totalPrice (fare + charge) dey
+  const getFare = (item: DriverPayout) =>
+    roundTk(item.fare ?? item.totalPrice ?? item.totalFare ?? 0);
+
+  const isCash = (item: DriverPayout) => item.paymentMethod === "cash";
 
   const handlePageChange = (newPage: number) =>
     setParams({ ...params, page: newPage });
@@ -53,11 +62,11 @@ export default function DriverPayoutHistory() {
     setParams({ ...params, limit, page: 1 });
 
   return (
-    <div className="flex flex-col gap-6 p-8">
+    <div className="flex flex-col gap-6 p-4 md:p-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+          <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-gray-900">
             Payout History
           </h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -65,7 +74,7 @@ export default function DriverPayoutHistory() {
           </p>
         </div>
         <button
-          onClick={() => navigate("/driver-payouts")}
+          onClick={() => navigate("/driver-payout")}
           className="text-sm text-blue-600 hover:underline"
         >
           ← Pending Payouts
@@ -73,7 +82,7 @@ export default function DriverPayoutHistory() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-gray-200">
+      <div className="flex gap-2 border-b border-gray-200 overflow-x-auto">
         {(Object.keys(tabLabels) as ActiveTab[]).map((tab) => (
           <button
             key={tab}
@@ -81,7 +90,7 @@ export default function DriverPayoutHistory() {
               setActiveTab(tab);
               setParams({ ...params, page: 1 });
             }}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 ${
               activeTab === tab
                 ? "border-blue-600 text-blue-600"
                 : "border-transparent text-gray-500 hover:text-gray-700"
@@ -98,15 +107,16 @@ export default function DriverPayoutHistory() {
       </div>
 
       {/* Table */}
-      <div className="rounded-lg border border-gray-200 overflow-hidden">
+      <div className="rounded-lg border border-gray-200 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600 text-left">
+          <thead className="bg-gray-50 text-gray-600 text-left whitespace-nowrap">
             <tr>
               <th className="px-4 py-3 font-medium">Driver</th>
               <th className="px-4 py-3 font-medium">Passenger</th>
               <th className="px-4 py-3 font-medium">Route</th>
               <th className="px-4 py-3 font-medium">Fare</th>
               <th className="px-4 py-3 font-medium">Service Charge</th>
+              <th className="px-4 py-3 font-medium">Method</th>
               <th className="px-4 py-3 font-medium">Status</th>
               <th className="px-4 py-3 font-medium">Details</th>
             </tr>
@@ -114,40 +124,41 @@ export default function DriverPayoutHistory() {
           <tbody className="divide-y divide-gray-100">
             {isLoading ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
+                <td colSpan={8} className="px-4 py-8 text-center text-gray-400">
                   Loading...
                 </td>
               </tr>
             ) : activeData.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
+                <td colSpan={8} className="px-4 py-8 text-center text-gray-400">
                   No history found
                 </td>
               </tr>
             ) : (
               activeData.map((item) => {
                 const passengerOrUser = getPassengerOrUser(item);
+                const driver = getDriver(item);
                 return (
                   <tr key={item._id} className="hover:bg-gray-50">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        {item.driver?.avatar ? (
+                        {driver?.avatar ? (
                           <img
-                            src={item.driver.avatar}
-                            alt={item.driver.name}
+                            src={driver.avatar}
+                            alt={driver.name}
                             className="w-7 h-7 rounded-full object-cover"
                           />
                         ) : (
                           <div className="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-500">
-                            {item.driver?.name?.[0] ?? "?"}
+                            {driver?.name?.[0] ?? "?"}
                           </div>
                         )}
                         <div>
                           <div className="font-medium text-gray-900">
-                            {item.driver?.name ?? "—"}
+                            {driver?.name ?? "—"}
                           </div>
                           <div className="text-xs text-gray-500">
-                            {item.driver?.phoneNumber}
+                            {driver?.phoneNumber}
                           </div>
                         </div>
                       </div>
@@ -160,7 +171,7 @@ export default function DriverPayoutHistory() {
                         {passengerOrUser?.phoneNumber}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-gray-700">
+                    <td className="px-4 py-3 text-gray-700 min-w-40">
                       {getLocation(item)}
                     </td>
                     <td className="px-4 py-3 font-medium text-gray-900">
@@ -170,9 +181,21 @@ export default function DriverPayoutHistory() {
                       ৳{item.serviceCharge ?? 0}
                     </td>
                     <td className="px-4 py-3">
+                      {isCash(item) ? (
+                        <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700">
+                          Cash
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full bg-pink-50 px-2.5 py-0.5 text-xs font-medium text-pink-700">
+                          Online
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
                       <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700">
                         <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                        Paid
+                        {/* Cash: driver admin ke charge dise. Online: admin driver ke dise */}
+                        {isCash(item) ? "Charge Received" : "Paid to Driver"}
                       </span>
                     </td>
                     <td className="px-4 py-3">
@@ -182,7 +205,7 @@ export default function DriverPayoutHistory() {
                             `/driver-payout-history/${item._id}?type=${activeTab}`,
                           )
                         }
-                        className="text-xs text-blue-600 hover:underline font-medium cursor-pointer"
+                        className="text-xs text-blue-600 hover:underline font-medium cursor-pointer whitespace-nowrap"
                       >
                         View →
                       </button>

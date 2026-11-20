@@ -70,7 +70,7 @@ export default function PaginationComponent({
   const pages = getPageNumbers(page, totalPages);
 
   return (
-    <div className="flex items-center justify-between gap-6 px-4 py-3 bg-white rounded-xl border border-gray-200 shadow-sm">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 px-4 py-3 bg-white rounded-xl border border-gray-200 shadow-sm">
       {/* Left — result count */}
       <p className="text-sm text-gray-500 whitespace-nowrap shrink-0">
         Showing{" "}

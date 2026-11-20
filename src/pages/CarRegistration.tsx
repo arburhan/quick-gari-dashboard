@@ -60,9 +60,9 @@ export default function CarRegistration() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-8">
+    <div className="flex flex-col gap-6 p-4 md:p-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+        <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-gray-900">
           Car Registration Requests
         </h1>
         <p className="text-sm text-gray-500 mt-1">

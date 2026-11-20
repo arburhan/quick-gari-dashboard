@@ -38,7 +38,7 @@ export default function UserDetail() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-6 p-8">
+      <div className="flex flex-col gap-6 p-4 md:p-8">
         <div className="flex items-center gap-4">
           <Button
             variant="ghost"
@@ -51,7 +51,7 @@ export default function UserDetail() {
           <Skeleton className="h-8 w-48" />
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-8">
+        <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-8">
           <div className="space-y-6">
             {[...Array(6)].map((_, i) => (
               <div key={i}>
@@ -67,7 +67,7 @@ export default function UserDetail() {
 
   if (!userData) {
     return (
-      <div className="flex flex-col gap-6 p-8">
+      <div className="flex flex-col gap-6 p-4 md:p-8">
         <Button
           variant="ghost"
           size="icon"
@@ -76,7 +76,7 @@ export default function UserDetail() {
         >
           <ArrowLeft size={20} />
         </Button>
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+        <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-8 text-center">
           <p className="text-gray-500">User not found</p>
         </div>
       </div>
@@ -84,7 +84,7 @@ export default function UserDetail() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-8">
+    <div className="flex flex-col gap-6 p-4 md:p-8">
       <div className="flex items-center gap-4">
         <Button
           variant="ghost"
@@ -94,15 +94,15 @@ export default function UserDetail() {
         >
           <ArrowLeft size={20} />
         </Button>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+        <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-gray-900">
           User Details
         </h1>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-8">
+      <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-8">
         <div className="space-y-6">
           {/* Name and Email Row */}
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
                 Name
@@ -122,7 +122,7 @@ export default function UserDetail() {
           </div>
 
           {/* Phone and Role Row */}
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
                 Phone Number
@@ -144,7 +144,7 @@ export default function UserDetail() {
           </div>
 
           {/* Verification Status */}
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
                 Verification Status

@@ -4,11 +4,13 @@ const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <table
-    ref={ref}
-    className={`w-full caption-bottom text-sm ${className || ""}`}
-    {...props}
-  />
+  <div className="relative w-full overflow-x-auto">
+    <table
+      ref={ref}
+      className={`w-full caption-bottom text-sm ${className || ""}`}
+      {...props}
+    />
+  </div>
 ));
 Table.displayName = "Table";
 

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Delete Account - QuickGari</title>
+  <link rel="stylesheet" href="/legal.css" />
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/privacy-policy">QuickGari</a>
+      <nav>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/delete-account">Delete Account</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="card">
+      <h1>Delete your QuickGari account</h1>
+      <p class="updated">For passengers and drivers</p>
+
+      <h2>Option 1: From the app</h2>
+      <p>Open the QuickGari app, open the <strong>Menu</strong> and tap
+        <strong>Delete Account</strong>, then confirm.</p>
+
+      <h2>Option 2: From this page</h2>
+      <p>Enter the email and password of your QuickGari account.</p>
+
+      <form id="form">
+        <div>
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" required />
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required />
+        </div>
+        <label class="check">
+          <input id="confirm" type="checkbox" required />
+          <span>I understand that my account will be deleted permanently and cannot be restored.</span>
+        </label>
+        <button id="submit" type="submit">Delete my account</button>
+      </form>
+      <div id="result" class="note" role="status"></div>
+      <p>Forgot your password? Reset it from the app's sign in screen first, or email
+        <a href="mailto:quickgari@gmail.com?subject=Account%20deletion%20request">quickgari@gmail.com</a>
+        from your account's email address and we will delete it for you.</p>
+
+      <h2>When you cannot delete yet</h2>
+      <p>Your account cannot be deleted while you have:</p>
+      <ul>
+        <li>a booked trip that is not completed (trip OTP not verified)</li>
+        <li>a payment waiting for admin approval</li>
+        <li>a due service charge (drivers)</li>
+        <li>a driver payout that QuickGari has not paid yet (drivers)</li>
+      </ul>
+
+      <h2>What is deleted</h2>
+      <ul>
+        <li>Your name, email, phone number, password and profile photo</li>
+        <li>Your driving license, vehicle registration card and tax token photos</li>
+        <li>Your open ride requests, bids, return posts and shared vehicle posts (cancelled)</li>
+        <li>Your push notification tokens</li>
+      </ul>
+
+      <h2>What is kept</h2>
+      <p>Records of past trips and payments (date, route, fare, transaction ID) are kept
+        without your personal details for accounting, fraud prevention and legal reasons.
+        Chat messages you already sent stay visible to the other person as "Deleted User".
+        Deletion happens immediately. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
+    </div>
+  </main>
+  <footer>&copy; 2026 QuickGari</footer>
+
+  <script>
+    const form = document.getElementById("form");
+    const button = document.getElementById("submit");
+    const result = document.getElementById("result");
+
+    function show(message, ok) {
+      result.textContent = message;
+      result.className = ok ? "note" : "note warn";
+      result.style.display = "block";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!confirm("Delete your QuickGari account permanently?")) return;
+      button.disabled = true;
+      try {
+        const res = await fetch("/api/v1/user/delete-account", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("email").value.trim(),
+            password: document.getElementById("password").value,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          form.style.display = "none";
+          show("Your account has been deleted.", true);
+        } else {
+          show(data.message || "Could not delete the account. Please try again.", false);
+        }
+      } catch (err) {
+        show("Network error. Please check your connection and try again.", false);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

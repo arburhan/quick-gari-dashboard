@@ -1,6 +1,7 @@
 // pages/PaymentRequests.tsx
 
 import PaginationComponent from "@/components/common/Pagination";
+import ConfirmRejectDialog from "@/components/payments/ConfirmRejectDialog";
 import PaymentFilters from "@/components/payments/PaymentFilters";
 import PaymentTable from "@/components/payments/PaymentTable.tsx";
 import {
@@ -24,6 +25,7 @@ export default function PaymentRequests() {
 
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [confirmRejectId, setConfirmRejectId] = useState<string | null>(null);
 
   const { data, isLoading } = useGetPendingPayments(params);
   const { mutate: approvePayment } = useApprovePayment();
@@ -100,7 +102,7 @@ export default function PaymentRequests() {
         rejectingId={rejectingId}
         onView={handleView}
         onApprove={handleApprove}
-        onReject={handleReject}
+        onReject={setConfirmRejectId}
       />
 
       <PaginationComponent
@@ -111,6 +113,15 @@ export default function PaymentRequests() {
         onPageChange={handlePageChange}
         onLimitChange={handleLimitChange}
         isLoading={isLoading}
+      />
+
+      <ConfirmRejectDialog
+        open={!!confirmRejectId}
+        onCancel={() => setConfirmRejectId(null)}
+        onConfirm={() => {
+          if (confirmRejectId) handleReject(confirmRejectId);
+          setConfirmRejectId(null);
+        }}
       />
     </div>
   );

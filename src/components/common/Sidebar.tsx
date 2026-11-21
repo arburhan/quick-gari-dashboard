@@ -3,7 +3,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useNotifications } from "@/context/NotificationContext";
+import {
+  useNotifications,
+  type NotificationType,
+} from "@/context/NotificationContext";
 import { useAuth } from "@/hooks/auth";
 import { cn } from "@/lib/utils";
 import {
@@ -17,7 +20,15 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import NavItem from "./NavItem";
+
+// Kon menu te kon admin notification er badge dekhabe
+const MENU_NOTIFICATION_TYPES: Record<string, NotificationType[]> = {
+  "/payments": ["PAYMENT_SUBMITTED"],
+  "/car-registration": ["CAR_REGISTRATION"],
+};
 
 const mainMenu: MenuItem[] = [
   { name: "Dashboard", icon: LayoutDashboard, path: "/", badge: null },
@@ -83,7 +94,27 @@ export default function Sidebar({
   // Mobile drawer e shob somoy full width
   const collapsed = desktopCollapsed && !mobileOpen;
   const { user, logout } = useAuth();
-  const { unreadCount } = useNotifications();
+  const { notifications, unreadCount, markTypeAsRead } = useNotifications();
+  const { pathname } = useLocation();
+
+  const countFor = (path: string) => {
+    const types = MENU_NOTIFICATION_TYPES[path];
+    if (!types) return 0;
+    return notifications.filter((n) => !n.read && types.includes(n.type))
+      .length;
+  };
+
+  // Oi service er page khula thakle badge clear
+  const activeMenuPath = Object.keys(MENU_NOTIFICATION_TYPES).find(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+  const activeUnread = activeMenuPath ? countFor(activeMenuPath) : 0;
+  useEffect(() => {
+    if (activeMenuPath && activeUnread > 0) {
+      markTypeAsRead(MENU_NOTIFICATION_TYPES[activeMenuPath]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeMenuPath, activeUnread]);
 
   // Dynamic secondary menu with unread count
   const secondaryMenu: MenuItem[] = [
@@ -156,9 +187,17 @@ export default function Sidebar({
               Main
             </p>
           )}
-          {mainMenu.map((item) => (
-            <NavItem key={item.path} item={item} collapsed={collapsed} />
-          ))}
+          {mainMenu.map((item) => {
+            const count = countFor(item.path);
+            const badge = count > 0 ? String(count > 9 ? "9+" : count) : null;
+            return (
+              <NavItem
+                key={item.path}
+                item={{ ...item, badge }}
+                collapsed={collapsed}
+              />
+            );
+          })}
 
           <Separator className="my-3 bg-gray-800" />
 

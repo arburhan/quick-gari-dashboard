@@ -30,6 +30,7 @@ interface NotificationContextType {
     notification: Omit<AppNotification, "id" | "timestamp" | "read">,
   ) => void;
   markAsRead: (id: string) => void;
+  markTypeAsRead: (types: NotificationType[]) => void;
   markAllAsRead: () => Promise<void>;
   clearNotifications: () => void;
   isConnected: boolean;
@@ -110,6 +111,26 @@ export function NotificationProvider({
     );
   };
 
+  // Sidebar er service page e gele oi type er notification read
+  const markTypeAsRead = (types: NotificationType[]) => {
+    const targets = notifications.filter(
+      (n) => !n.read && types.includes(n.type),
+    );
+    if (targets.length === 0) return;
+    targets.forEach((n) => {
+      if (n._id) {
+        api
+          .patch(`/api/v1/notifications/mark-as-read/${n._id}`)
+          .catch((error) => {
+            console.error("Failed to mark as read:", error);
+          });
+      }
+    });
+    setNotifications((prev) =>
+      prev.map((n) => (types.includes(n.type) ? { ...n, read: true } : n)),
+    );
+  };
+
   const markAllAsRead = async () => {
     try {
       await api.patch("/api/v1/notifications/mark-all-as-read");
@@ -166,6 +187,7 @@ export function NotificationProvider({
       const type: NotificationType = data.type || "OTHER";
 
       addNotification({
+        _id: data._id,
         type,
         title: NOTIFICATION_TITLES[type] || "Notification",
         message: data.message,
@@ -188,6 +210,7 @@ export function NotificationProvider({
         unreadCount,
         addNotification,
         markAsRead,
+        markTypeAsRead,
         markAllAsRead,
         clearNotifications,
         isConnected,

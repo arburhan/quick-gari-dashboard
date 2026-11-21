@@ -1,4 +1,5 @@
 // pages/PaymentDetail.tsx
+import ConfirmRejectDialog from "@/components/payments/ConfirmRejectDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -46,6 +47,7 @@ export default function PaymentDetail() {
   const [actioningType, setActioningType] = useState<
     "approve" | "reject" | null
   >(null);
+  const [confirmRejectOpen, setConfirmRejectOpen] = useState(false);
 
   const handleApprove = () => {
     if (!paymentId) return;
@@ -160,7 +162,7 @@ export default function PaymentDetail() {
         {isPending && (
           <div className="flex gap-2">
             <Button
-              onClick={handleReject}
+              onClick={() => setConfirmRejectOpen(true)}
               disabled={isActioning}
               variant="outline"
               className="gap-2 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
@@ -443,6 +445,15 @@ export default function PaymentDetail() {
           </div>
         </div>
       </div>
+
+      <ConfirmRejectDialog
+        open={confirmRejectOpen}
+        onCancel={() => setConfirmRejectOpen(false)}
+        onConfirm={() => {
+          setConfirmRejectOpen(false);
+          handleReject();
+        }}
+      />
     </div>
   );
 }

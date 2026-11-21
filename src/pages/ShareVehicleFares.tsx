@@ -3,6 +3,14 @@ import PaginationComponent from "@/components/common/Pagination";
 import FareFormModal from "@/components/fares/FareFormModal";
 import FareTable from "@/components/fares/FareTable";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -49,6 +57,8 @@ export default function ShareVehicleFares() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingFare, setEditingFare] = useState<ShareVehicleFare | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  // Delete er age confirm — vul kore delete na hoy
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const { data, isLoading } = useGetAllFares(params);
   const { mutate: createFare, isPending: isCreating } = useCreateFare();
@@ -200,7 +210,7 @@ export default function ShareVehicleFares() {
         isLoading={isLoading}
         deletingId={deletingId}
         onEdit={handleEdit}
-        onDelete={handleDelete}
+        onDelete={setConfirmDeleteId}
       />
 
       <PaginationComponent
@@ -223,6 +233,34 @@ export default function ShareVehicleFares() {
         }}
         onSubmit={handleSubmit}
       />
+
+      <Dialog
+        open={!!confirmDeleteId}
+        onOpenChange={(v) => !v && setConfirmDeleteId(null)}
+      >
+        <DialogContent className="sm:max-w-sm fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle>Are you sure to delete?</DialogTitle>
+            <DialogDescription>
+              This share vehicle fare will be deleted permanently.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setConfirmDeleteId(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (confirmDeleteId) handleDelete(confirmDeleteId);
+                setConfirmDeleteId(null);
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

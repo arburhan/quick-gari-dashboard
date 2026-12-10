@@ -1,5 +1,6 @@
 import ProtectedRoute from "@/components/ProtectedRoute";
 import RootLayout from "@/layouts/RootLayout";
+import Admins from "@/pages/Admins";
 import CarDetail from "@/pages/CarDetail";
 import CarRegistration from "@/pages/CarRegistration";
 import CarRegistrationDetail from "@/pages/CarRegistrationDetail";
@@ -95,6 +96,10 @@ const router = createBrowserRouter([
       {
         path: "/otp-pending",
         element: <OtpPending />,
+      },
+      {
+        path: "/admins",
+        element: <Admins />,
       },
     ],
   },

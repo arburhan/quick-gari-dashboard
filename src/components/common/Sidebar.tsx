@@ -17,6 +17,7 @@ import {
   LogOut,
   Menu,
   ShieldAlert,
+  ShieldCheck,
   Users,
   X,
 } from "lucide-react";
@@ -74,6 +75,13 @@ const mainMenu: MenuItem[] = [
     name: "OTP Pending",
     icon: ShieldAlert,
     path: "/otp-pending",
+    badge: null,
+  },
+  // Admin list: add / remove
+  {
+    name: "Admins",
+    icon: ShieldCheck,
+    path: "/admins",
     badge: null,
   },
 ];

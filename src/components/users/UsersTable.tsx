@@ -88,7 +88,15 @@ export default function UsersTable({
         <TableBody>
           {users.map((user) => (
             <TableRow key={user._id} className="hover:bg-gray-50">
-              <TableCell className="font-medium">{user.name}</TableCell>
+              <TableCell className="font-medium">
+                {user.name}
+                {user.activityBlockedUntil &&
+                  new Date(user.activityBlockedUntil) > new Date() && (
+                    <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">
+                      Blocked
+                    </span>
+                  )}
+              </TableCell>
               <TableCell className="text-gray-600">{user.email}</TableCell>
               <TableCell>
                 <Badge

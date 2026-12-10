@@ -1,14 +1,57 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetUserById } from "@/hooks";
+import { useAuth } from "@/hooks/auth";
+import { useBlockUser, useUnblockUser } from "@/hooks/otp-pending/useOtpPending";
 import { ArrowLeft } from "lucide-react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
+// "Until unblocked" block: backend 9999 sal porjonto rakhe
+const isPermanentBlock = (iso?: string) =>
+  !!iso && new Date(iso).getUTCFullYear() >= 9999;
 
 export default function UserDetail() {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
   const { data: userData, isLoading } = useGetUserById(userId || null);
+  const { user: me } = useAuth();
+  const { mutate: blockUser, isPending: isBlocking } = useBlockUser();
+  const { mutate: unblockUser, isPending: isUnblocking } = useUnblockUser();
+
+  // Block dialog
+  const [blockOpen, setBlockOpen] = useState(false);
+  const [permanent, setPermanent] = useState(false);
+  const [hours, setHours] = useState(24);
+  const [reason, setReason] = useState("");
+
+  const handleBlock = () => {
+    if (!userData || (!permanent && (hours <= 0 || hours > 720))) return;
+    blockUser(
+      {
+        userId: userData._id,
+        hours: permanent ? undefined : hours,
+        permanent: permanent || undefined,
+        reason: reason.trim() || undefined,
+      },
+      {
+        onSuccess: () => {
+          setBlockOpen(false);
+          setReason("");
+        },
+      },
+    );
+  };
 
   const getRoleBadgeColor = (role: string) => {
     switch (role) {
@@ -193,6 +236,63 @@ export default function UserDetail() {
             </p>
           </div>
 
+          {/* Account status: block / unblock */}
+          <div>
+            <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
+              Account Status
+            </p>
+            {userData.activityBlockedUntil &&
+            new Date(userData.activityBlockedUntil) > new Date() ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <Badge
+                  variant="outline"
+                  className="bg-red-50 text-red-700 border-red-200"
+                >
+                  {isPermanentBlock(userData.activityBlockedUntil)
+                    ? "Blocked until unblocked"
+                    : `Blocked until ${new Date(
+                        userData.activityBlockedUntil,
+                      ).toLocaleString("en-GB", {
+                        timeZone: "Asia/Dhaka",
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}`}
+                </Badge>
+                {userData.activityBlockReason && (
+                  <span className="text-sm text-gray-600">
+                    Reason: {userData.activityBlockReason}
+                  </span>
+                )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => unblockUser(userData._id)}
+                  disabled={isUnblocking}
+                >
+                  {isUnblocking ? "Unblocking..." : "Unblock"}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3">
+                <Badge
+                  variant="outline"
+                  className="bg-green-50 text-green-700 border-green-200"
+                >
+                  Active
+                </Badge>
+                {userData._id !== me?._id && (
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => setBlockOpen(true)}
+                  >
+                    Block User
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+
           {/* ID */}
           <div>
             <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
@@ -204,6 +304,82 @@ export default function UserDetail() {
           </div>
         </div>
       </div>
+
+      {/* Block dialog */}
+      <Dialog open={blockOpen} onOpenChange={(v) => !v && setBlockOpen(false)}>
+        <DialogContent className="sm:max-w-md fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle>Block {userData.name}</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-gray-500">
+              The user will not be able to book, post or bid in the app until
+              the block ends.
+            </p>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant={permanent ? "outline" : "default"}
+                onClick={() => setPermanent(false)}
+                disabled={isBlocking}
+              >
+                For some hours
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={permanent ? "default" : "outline"}
+                onClick={() => setPermanent(true)}
+                disabled={isBlocking}
+              >
+                Until unblocked
+              </Button>
+            </div>
+            {!permanent && (
+              <div className="space-y-1.5">
+                <Label htmlFor="blockHours">Hours (max 720)</Label>
+                <Input
+                  id="blockHours"
+                  type="number"
+                  min={1}
+                  max={720}
+                  value={hours || ""}
+                  onChange={(e) => setHours(Number(e.target.value))}
+                  disabled={isBlocking}
+                />
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <Label htmlFor="blockReason">Reason</Label>
+              <Input
+                id="blockReason"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                disabled={isBlocking}
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setBlockOpen(false)}
+              disabled={isBlocking}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleBlock}
+              disabled={isBlocking || (!permanent && (hours <= 0 || hours > 720))}
+            >
+              {isBlocking ? "Blocking..." : "Block"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

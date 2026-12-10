@@ -83,21 +83,25 @@ export function useNotifyAllOtpTrips() {
   });
 }
 
-// Temp block: ei somoy porjonto app e ride / bid / booking / post bondho
+// Block: ei somoy porjonto (ba permanent = unblock na kora porjonto)
+// app e ride / bid / booking / post bondho
 export function useBlockUser() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({
       userId,
       hours,
+      permanent,
       reason,
     }: {
       userId: string;
-      hours: number;
+      hours?: number;
+      permanent?: boolean;
       reason?: string;
     }) => {
       const response = await api.patch(`/api/v1/user/admin/${userId}/block`, {
         hours,
+        permanent,
         reason,
       });
       return response.data;
@@ -105,6 +109,8 @@ export function useBlockUser() {
     onSuccess: () => {
       toast.success("User blocked");
       queryClient.invalidateQueries({ queryKey: ["otp-pending"] });
+      queryClient.invalidateQueries({ queryKey: ["user"] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
     },
     onError: onApiError("Failed to block user"),
   });
@@ -120,6 +126,8 @@ export function useUnblockUser() {
     onSuccess: () => {
       toast.success("User unblocked");
       queryClient.invalidateQueries({ queryKey: ["otp-pending"] });
+      queryClient.invalidateQueries({ queryKey: ["user"] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
     },
     onError: onApiError("Failed to unblock user"),
   });

@@ -90,7 +90,9 @@ export default function OtpPending() {
               className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700"
               title={p.activityBlockReason}
             >
-              Blocked until {formatTime(p.activityBlockedUntil)}
+              {new Date(p.activityBlockedUntil!).getUTCFullYear() >= 9999
+                ? "Blocked until unblocked"
+                : `Blocked until ${formatTime(p.activityBlockedUntil)}`}
             </span>
             <button
               onClick={() => handleUnblock(p._id)}

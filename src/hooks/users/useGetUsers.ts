@@ -10,6 +10,9 @@ export interface User {
   isVerified?: boolean;
   isCarOwner?: boolean;
   createdAt?: string;
+  // Admin block: ei somoy porjonto app e ride / bid / booking / post bondho
+  activityBlockedUntil?: string;
+  activityBlockReason?: string;
 }
 
 export interface UsersResponse {

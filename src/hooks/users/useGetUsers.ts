@@ -1,6 +1,13 @@
 import { api } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
 
+export interface UserAddress {
+  village?: string;
+  union?: string;
+  upazila?: string;
+  district?: string;
+}
+
 export interface User {
   _id: string;
   name: string;
@@ -10,6 +17,14 @@ export interface User {
   isVerified?: boolean;
   isCarOwner?: boolean;
   createdAt?: string;
+  avatar?: string | null;
+  gender?: string;
+  // User Detail e: app er Profile theke thikana + NID
+  presentAddress?: UserAddress;
+  permanentAddress?: UserAddress;
+  nidNumber?: string;
+  nidFrontPhoto?: string;
+  nidBackPhoto?: string;
   // Admin block: ei somoy porjonto app e ride / bid / booking / post bondho
   activityBlockedUntil?: string;
   activityBlockReason?: string;

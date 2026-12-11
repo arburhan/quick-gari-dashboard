@@ -11,11 +11,37 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetUserById } from "@/hooks";
+import type { UserAddress } from "@/hooks/users/useGetUsers";
 import { useAuth } from "@/hooks/auth";
 import { useBlockUser, useUnblockUser } from "@/hooks/otp-pending/useOtpPending";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
+// Thikana ek line e: village, union, upazila, district
+const formatAddress = (a?: UserAddress) =>
+  [a?.village, a?.union, a?.upazila, a?.district].filter(Boolean).join(", ") ||
+  "-";
+
+// Chobi: click korle notun tab e full size
+const PhotoBox = ({ src, label }: { src?: string | null; label: string }) => (
+  <div>
+    <p className="text-xs text-gray-500 mb-1">{label}</p>
+    {src ? (
+      <a href={src} target="_blank" rel="noopener noreferrer">
+        <img
+          src={src}
+          alt={label}
+          className="h-40 w-full max-w-xs rounded-md border border-gray-200 object-cover hover:opacity-90"
+        />
+      </a>
+    ) : (
+      <div className="flex h-40 w-full max-w-xs items-center justify-center rounded-md border border-dashed border-gray-300 text-sm text-gray-400">
+        Not uploaded
+      </div>
+    )}
+  </div>
+);
 
 // "Until unblocked" block: backend 9999 sal porjonto rakhe
 const isPermanentBlock = (iso?: string) =>
@@ -144,6 +170,28 @@ export default function UserDetail() {
 
       <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-8">
         <div className="space-y-6">
+          {/* Profile photo */}
+          <div className="flex items-center gap-4">
+            {userData.avatar ? (
+              <a href={userData.avatar} target="_blank" rel="noopener noreferrer">
+                <img
+                  src={userData.avatar}
+                  alt={userData.name}
+                  className="h-20 w-20 rounded-full border border-gray-200 object-cover"
+                />
+              </a>
+            ) : (
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-amber-500 text-2xl font-bold text-gray-950">
+                {userData.name?.[0]?.toUpperCase() ?? "?"}
+              </div>
+            )}
+            {userData.gender && (
+              <span className="text-sm capitalize text-gray-600">
+                {userData.gender}
+              </span>
+            )}
+          </div>
+
           {/* Name and Email Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
@@ -234,6 +282,40 @@ export default function UserDetail() {
                   })
                 : "-"}
             </p>
+          </div>
+
+          {/* Address (app er Profile theke) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
+                Present Address
+              </p>
+              <p className="text-base font-medium text-gray-900">
+                {formatAddress(userData.presentAddress)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
+                Permanent Address
+              </p>
+              <p className="text-base font-medium text-gray-900">
+                {formatAddress(userData.permanentAddress)}
+              </p>
+            </div>
+          </div>
+
+          {/* NID */}
+          <div>
+            <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
+              NID Number
+            </p>
+            <p className="text-lg font-medium text-gray-900">
+              {userData.nidNumber || "-"}
+            </p>
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <PhotoBox src={userData.nidFrontPhoto} label="NID Front" />
+              <PhotoBox src={userData.nidBackPhoto} label="NID Back" />
+            </div>
           </div>
 
           {/* Account status: block / unblock */}

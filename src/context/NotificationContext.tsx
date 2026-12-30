@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { io } from "socket.io-client";
@@ -75,6 +76,8 @@ export function NotificationProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const { user } = useAuth();
+  const userId = user?._id;
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [isConnected, setIsConnected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -144,6 +147,8 @@ export function NotificationProvider({
 
   // Initialize socket only - NO automatic API fetch
   useEffect(() => {
+    if (!userId) return;
+    let retryTimer: ReturnType<typeof setTimeout>;
     const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000";
     const socketUrl = apiUrl.replace("/api", "");
 
@@ -153,25 +158,20 @@ export function NotificationProvider({
       reconnectionDelayMax: 5000,
       reconnectionAttempts: 5,
       transports: ["websocket"],
+      // Runs on every (re)connect, so it always sends the latest token
+      auth: (send) => send({ token: localStorage.getItem("accessToken") }),
     });
 
     socket.on("connect", () => {
       console.log("✅ Connected to notification server");
       setIsConnected(true);
       setIsLoading(false);
+    });
 
-      const userStr = localStorage.getItem("user");
-      if (userStr) {
-        try {
-          const user = JSON.parse(userStr);
-          // ✅ role সহ পাঠাও
-          socket.emit("user:connect", {
-            userId: user._id || user.id,
-            role: user.role, // "admin" | "user"
-          });
-        } catch {
-          console.error("Failed to parse user from localStorage");
-        }
+    // Token expired: api.ts refreshes it on the next request, so try again
+    socket.on("connect_error", (error) => {
+      if (error.message === "Unauthorized") {
+        retryTimer = setTimeout(() => socket.connect(), 10000);
       }
     });
 
@@ -197,9 +197,10 @@ export function NotificationProvider({
     });
 
     return () => {
+      clearTimeout(retryTimer);
       socket.disconnect();
     };
-  }, []);
+  }, [userId]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
